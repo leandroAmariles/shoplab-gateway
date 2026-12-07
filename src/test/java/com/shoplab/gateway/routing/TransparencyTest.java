@@ -19,7 +19,7 @@ class TransparencyTest extends AbstractGatewayTest {
     void theMethodReachesTheDestination(String method) {
         client.method(HttpMethod.valueOf(method)).uri("/api/documents/1").exchange().expectStatus().isOk();
 
-        assertThat(MONOLITH.received()).extracting("method").containsExactly(method);
+        assertThat(DESTINATION.received()).extracting("method").containsExactly(method);
     }
 
     @Test
@@ -31,7 +31,7 @@ class TransparencyTest extends AbstractGatewayTest {
                 .exchange()
                 .expectStatus().isOk();
 
-        StubDestination.Received received = MONOLITH.received().getFirst();
+        StubDestination.Received received = DESTINATION.received().getFirst();
         assertThat(received.uri()).isEqualTo("/api/chat/feedback/9?query=c%C3%B3mo+devuelvo&limit=5");
         assertThat(new String(received.body(), StandardCharsets.UTF_8)).isEqualTo("{\"rating\":\"up\"}");
     }
@@ -46,7 +46,7 @@ class TransparencyTest extends AbstractGatewayTest {
                 .exchange()
                 .expectStatus().isOk();
 
-        var headers = MONOLITH.received().getFirst().headers();
+        var headers = DESTINATION.received().getFirst().headers();
         assertThat(headers.get("Host")).isEqualTo("127.0.0.1:" + port);
         assertThat(headers.get("Authorization")).isEqualTo("Bearer abc");
         assertThat(headers.get("X-Eval-Token")).isEqualTo("eval-token");
@@ -67,7 +67,7 @@ class TransparencyTest extends AbstractGatewayTest {
                 .exchange()
                 .expectStatus().isOk();
 
-        var headers = MONOLITH.received().getFirst().headers();
+        var headers = DESTINATION.received().getFirst().headers();
         assertThat(headers.get("Forwarded")).isNull();
         assertThat(headers.get("X-Forwarded-For")).isNull();
         assertThat(headers.get("X-Forwarded-Proto")).isNull();
@@ -77,7 +77,7 @@ class TransparencyTest extends AbstractGatewayTest {
     @ValueSource(ints = {201, 400, 404, 409, 413, 429, 500, 503})
     void theStatusHeadersAndBodyOfTheDestinationPassThrough(int status) {
         String body = "{\"code\":\"SLHD_RETR_00009\",\"message\":\"from the destination\"}";
-        MONOLITH.respondWith((request, response) -> response.status(status)
+        DESTINATION.respondWith((request, response) -> response.status(status)
                 .header("Content-Type", "application/json")
                 .header("Location", "/api/documents/5")
                 .sendString(Mono.just(body)));

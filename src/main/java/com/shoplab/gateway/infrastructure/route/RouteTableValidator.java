@@ -40,7 +40,7 @@ public class RouteTableValidator {
             throw invalid(name, "the prefix must be like /api/<segment>, with segments of [a-z0-9-] and no "
                     + "trailing slash or wildcard");
         }
-        URI uri = route.uri() == null ? properties.monolithUri() : route.uri();
+        URI uri = route.uri();
         if (!isHttpOrigin(uri)) {
             throw invalid(name, "the uri must be http or https with a host, without path, query or credentials");
         }

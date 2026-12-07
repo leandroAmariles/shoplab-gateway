@@ -14,7 +14,7 @@ class SseCancellationTest extends AbstractGatewayTest {
     @Test
     void cancellingInTheClientClosesTheConnectionToTheDestination() throws InterruptedException {
         CountDownLatch closed = new CountDownLatch(1);
-        MONOLITH.respondWith((request, response) -> {
+        DESTINATION.respondWith((request, response) -> {
             response.withConnection(connection -> connection.onDispose(closed::countDown));
             return SseSupport.stream(response, Flux.interval(Duration.ofMillis(50))
                     .map(tick -> "data: " + tick + "\n\n")

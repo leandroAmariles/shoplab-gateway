@@ -4,7 +4,7 @@ import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.boot.context.properties.ConfigurationPropertiesScan;
 
-/** Entry point of the API gateway that sits in front of the monolith (LAB-107). */
+/** Entry point of the API gateway, the single door to the services (LAB-107). */
 @SpringBootApplication
 @ConfigurationPropertiesScan
 public class GatewayApplication {

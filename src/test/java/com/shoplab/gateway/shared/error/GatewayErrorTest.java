@@ -51,7 +51,7 @@ class GatewayErrorTest extends AbstractGatewayTest {
 
     @Test
     void theDestinationClosesBeforeAnswering() {
-        MONOLITH.respondWith((request, response) -> {
+        DESTINATION.respondWith((request, response) -> {
             response.withConnection(connection -> connection.channel().close());
             return Mono.never();
         });
@@ -61,7 +61,7 @@ class GatewayErrorTest extends AbstractGatewayTest {
 
     @Test
     void theDestinationDoesNotAnswerInTime() {
-        MONOLITH.respondWith((request, response) -> Mono.delay(Duration.ofSeconds(2))
+        DESTINATION.respondWith((request, response) -> Mono.delay(Duration.ofSeconds(2))
                 .then(response.sendString(Mono.just("late")).then()));
 
         expectError(client.get().uri("/api/knowledge/search").exchange(), 504, "SLHD_GATE_00003");

@@ -17,11 +17,11 @@ class EnvironmentRouteTest {
 
     @Test
     void environmentVariablesMoveARouteAndAddANewOne() {
-        try (var monolith = StubDestination.start("monolith");
+        try (var chat = StubDestination.start("chat-service");
                 var retrieval = StubDestination.start("retrieval-service");
                 var catalog = StubDestination.start("catalog-service")) {
             Map<String, Object> variables = Map.of(
-                    "GATEWAY_MONOLITH_URI", monolith.url(),
+                    "SHOPLAB_GATEWAY_ROUTES_CHAT_URI", chat.url(),
                     "SHOPLAB_GATEWAY_ROUTES_DOCUMENTS_URI", retrieval.url(),
                     "SHOPLAB_GATEWAY_ROUTES_CATALOG_PREFIX", "/api/catalog",
                     "SHOPLAB_GATEWAY_ROUTES_CATALOG_URI", catalog.url());
@@ -42,7 +42,7 @@ class EnvironmentRouteTest {
 
                 assertThat(answerOf(client, "/api/documents")).isEqualTo("retrieval-service");
                 assertThat(answerOf(client, "/api/catalog/products")).isEqualTo("catalog-service");
-                assertThat(answerOf(client, "/api/chat")).isEqualTo("monolith");
+                assertThat(answerOf(client, "/api/chat")).isEqualTo("chat-service");
             }
         }
     }

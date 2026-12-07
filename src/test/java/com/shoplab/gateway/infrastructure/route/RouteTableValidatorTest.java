@@ -14,16 +14,16 @@ import org.junit.jupiter.params.provider.ValueSource;
 
 class RouteTableValidatorTest {
 
-    private static final URI MONOLITH = URI.create("http://monolith:8080");
+    private static final URI DESTINATION = URI.create("http://destination:8080");
 
     private final RouteTableValidator validator = new RouteTableValidator();
 
     private static GatewayRoutesProperties properties(Map<String, GatewayRoutesProperties.Route> routes) {
-        return new GatewayRoutesProperties(MONOLITH, Duration.ofSeconds(120), routes);
+        return new GatewayRoutesProperties(Duration.ofSeconds(120), routes);
     }
 
     private static GatewayRoutesProperties.Route route(String prefix) {
-        return new GatewayRoutesProperties.Route(prefix, null, null);
+        return new GatewayRoutesProperties.Route(prefix, DESTINATION, null);
     }
 
     private static GatewayRoutesProperties single(String name, String prefix, URI uri, Duration timeout) {
@@ -31,11 +31,11 @@ class RouteTableValidatorTest {
     }
 
     @Test
-    void aRouteWithoutUriOrTimeoutTakesTheMonolithAndTheDefaultTimeout() {
-        var resolved = validator.resolve(single("chat", "/api/chat", null, null));
+    void aRouteWithoutTimeoutTakesTheDefaultTimeout() {
+        var resolved = validator.resolve(single("chat", "/api/chat", DESTINATION, null));
 
         assertThat(resolved).containsExactly(
-                new GatewayRoute("chat", "/api/chat", MONOLITH, Duration.ofSeconds(120)));
+                new GatewayRoute("chat", "/api/chat", DESTINATION, Duration.ofSeconds(120)));
     }
 
     @Test
@@ -58,7 +58,7 @@ class RouteTableValidatorTest {
     @ParameterizedTest
     @ValueSource(strings = {"Chat", "chat-service", "chat_x"})
     void aNameHasOnlyLowerCaseLettersAndDigits(String name) {
-        assertThatThrownBy(() -> validator.resolve(single(name, "/api/chat", null, null)))
+        assertThatThrownBy(() -> validator.resolve(single(name, "/api/chat", DESTINATION, null)))
                 .isInstanceOf(InvalidRouteException.class)
                 .hasMessageContaining(name);
     }
@@ -67,7 +67,7 @@ class RouteTableValidatorTest {
     @ValueSource(strings = {"", "/chat", "/api", "/api/", "/api/chat/", "/api/chat/**", "/api/Chat", "/api//chat",
             "/api/../actuator", "api/chat"})
     void aPrefixIsMadeOfPlainSegmentsUnderApi(String prefix) {
-        assertThatThrownBy(() -> validator.resolve(single("chat", prefix, null, null)))
+        assertThatThrownBy(() -> validator.resolve(single("chat", prefix, DESTINATION, null)))
                 .isInstanceOf(InvalidRouteException.class)
                 .hasMessageContaining("chat")
                 .hasMessageContaining("prefix");
@@ -75,15 +75,15 @@ class RouteTableValidatorTest {
 
     @Test
     void aPrefixIsRequired() {
-        assertThatThrownBy(() -> validator.resolve(single("catalog", null, null, null)))
+        assertThatThrownBy(() -> validator.resolve(single("catalog", null, DESTINATION, null)))
                 .isInstanceOf(InvalidRouteException.class)
                 .hasMessageContaining("catalog")
                 .hasMessageContaining("prefix");
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"", "monolith:8080", "ftp://monolith", "http:/monolith", "http://monolith/base",
-            "http://monolith?x=1", "http://user:secret@monolith", "http://monolith#x"})
+    @ValueSource(strings = {"", "destination:8080", "ftp://destination", "http:/destination", "http://destination/base",
+            "http://destination?x=1", "http://user:secret@destination", "http://destination#x"})
     void aUriIsAnHttpOriginWithoutPathQueryOrCredentials(String uri) {
         assertThatThrownBy(() -> validator.resolve(single("chat", "/api/chat", URI.create(uri), null)))
                 .isInstanceOf(InvalidRouteException.class)
@@ -93,10 +93,8 @@ class RouteTableValidatorTest {
     }
 
     @Test
-    void theMonolithUriIsValidatedForTheRoutesThatUseIt() {
-        var invalid = new GatewayRoutesProperties(null, Duration.ofSeconds(1), Map.of("chat", route("/api/chat")));
-
-        assertThatThrownBy(() -> validator.resolve(invalid))
+    void aUriIsRequired() {
+        assertThatThrownBy(() -> validator.resolve(single("chat", "/api/chat", null, null)))
                 .isInstanceOf(InvalidRouteException.class)
                 .hasMessageContaining("chat")
                 .hasMessageContaining("uri");
@@ -105,7 +103,7 @@ class RouteTableValidatorTest {
     @ParameterizedTest
     @ValueSource(longs = {0, -1})
     void aTimeoutIsPositive(long millis) {
-        assertThatThrownBy(() -> validator.resolve(single("chat", "/api/chat", null, Duration.ofMillis(millis))))
+        assertThatThrownBy(() -> validator.resolve(single("chat", "/api/chat", DESTINATION, Duration.ofMillis(millis))))
                 .isInstanceOf(InvalidRouteException.class)
                 .hasMessageContaining("chat")
                 .hasMessageContaining("response-timeout");

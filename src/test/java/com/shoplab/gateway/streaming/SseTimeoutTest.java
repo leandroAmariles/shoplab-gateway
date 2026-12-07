@@ -17,7 +17,7 @@ class SseTimeoutTest extends AbstractGatewayTest {
 
     @Test
     void aStreamLongerThanTheTimeoutIsNotCut() throws InterruptedException {
-        MONOLITH.respondWith((request, response) -> SseSupport.stream(response, Flux.concat(
+        DESTINATION.respondWith((request, response) -> SseSupport.stream(response, Flux.concat(
                 Mono.just("data: first\n\n"),
                 Mono.just("data: late\n\n").delayElement(Duration.ofMillis(1500)))));
 

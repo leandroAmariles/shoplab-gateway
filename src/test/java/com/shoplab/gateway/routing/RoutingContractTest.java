@@ -14,9 +14,9 @@ class RoutingContractTest extends AbstractGatewayTest {
     @ParameterizedTest
     @ValueSource(strings = {"/api/chat", "/api/documents", "/api/knowledge", "/api/eval", "/api/assistant"})
     void r1TheExactPrefixGoesToItsDestination(String path) {
-        client.get().uri(path).exchange().expectStatus().isOk().expectBody(String.class).isEqualTo("monolith");
+        client.get().uri(path).exchange().expectStatus().isOk().expectBody(String.class).isEqualTo("destination");
 
-        assertThat(MONOLITH.received()).extracting("uri").containsExactly(path);
+        assertThat(DESTINATION.received()).extracting("uri").containsExactly(path);
     }
 
     @ParameterizedTest
@@ -25,7 +25,7 @@ class RoutingContractTest extends AbstractGatewayTest {
     void r2ASubPathGoesToItsDestination(String path) {
         client.get().uri(path).exchange().expectStatus().isOk();
 
-        assertThat(MONOLITH.received()).extracting("uri").containsExactly(path);
+        assertThat(DESTINATION.received()).extracting("uri").containsExactly(path);
     }
 
     @ParameterizedTest
@@ -41,7 +41,7 @@ class RoutingContractTest extends AbstractGatewayTest {
                 .expectStatus().isNotFound()
                 .expectBody().jsonPath("$.code").isEqualTo("SLHD_GATE_00001");
 
-        assertThat(MONOLITH.received()).isEmpty();
+        assertThat(DESTINATION.received()).isEmpty();
     }
 
     @ParameterizedTest
@@ -51,8 +51,8 @@ class RoutingContractTest extends AbstractGatewayTest {
     void r6DotSegmentsNeverReachADestination(String path) throws IOException {
         String response = RawHttp.get(port, path);
 
-        assertThat(response).doesNotContain("monolith");
+        assertThat(response).doesNotContain("destination");
         assertThat(response).matches("(?s)HTTP/1\\.1 (400|404).*");
-        assertThat(MONOLITH.received()).isEmpty();
+        assertThat(DESTINATION.received()).isEmpty();
     }
 }

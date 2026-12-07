@@ -31,21 +31,26 @@ logging:
     format:
       console: logstash
 
-# The route table (specs/LAB-107). Every route goes to the monolith until its uri is set, for example with
-# SHOPLAB_GATEWAY_ROUTES_DOCUMENTS_URI=http://retrieval-service:8080. A new prefix needs only
+# The route table (specs/LAB-107). Every route needs a destination. The default ones are the host ports that the local
+# compose of shoplab-helpdesk publishes; a deployment sets its own, for example with
+# SHOPLAB_GATEWAY_ROUTES_DOCUMENTS_URI=http://retrieval-service:8080. A new prefix needs
 # SHOPLAB_GATEWAY_ROUTES_<NAME>_PREFIX and _URI.
 shoplab:
   gateway:
-    monolith-uri: ${GATEWAY_MONOLITH_URI:http://localhost:8081}
     default-response-timeout: 120s
     routes:
       chat:
         prefix: /api/chat
+        uri: http://localhost:8083
       documents:
         prefix: /api/documents
+        uri: http://localhost:8082
       knowledge:
         prefix: /api/knowledge
+        uri: http://localhost:8082
       eval:
         prefix: /api/eval
+        uri: http://localhost:8084
       assistant:
         prefix: /api/assistant
+        uri: http://localhost:8083

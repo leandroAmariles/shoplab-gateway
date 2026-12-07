@@ -6,6 +6,7 @@ import com.shoplab.gateway.GatewayApplication;
 import com.shoplab.gateway.support.StubDestination;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeEach;
@@ -14,27 +15,32 @@ import org.springframework.boot.builder.SpringApplicationBuilder;
 import org.springframework.context.ConfigurableApplicationContext;
 import org.springframework.test.web.reactive.server.WebTestClient;
 
-/** FR-020: a prefix moves from the monolith to a service, and back, changing only the configuration. */
+/** FR-020: a prefix moves from one destination to another, and back, changing only the configuration. */
 class RouteMoveTest {
 
-    private static final StubDestination MONOLITH = StubDestination.start("monolith");
+    private static final StubDestination DESTINATION = StubDestination.start("destination");
     private static final StubDestination SERVICE = StubDestination.start("retrieval-service");
 
     @AfterAll
     static void stopStubs() {
-        MONOLITH.close();
+        DESTINATION.close();
         SERVICE.close();
     }
 
     @BeforeEach
     void forgetRequests() {
-        MONOLITH.reset();
+        DESTINATION.reset();
         SERVICE.reset();
     }
 
     private static ConfigurableApplicationContext start(String... configuration) {
-        List<String> arguments = new ArrayList<>(List.of(
-                "--server.port=0", "--shoplab.gateway.monolith-uri=" + MONOLITH.url()));
+        List<String> arguments = new ArrayList<>(List.of("--server.port=0"));
+        for (String route : new String[] {"chat", "documents", "knowledge", "eval", "assistant"}) {
+            String property = "--shoplab.gateway.routes." + route + ".uri=";
+            if (Arrays.stream(configuration).noneMatch(argument -> argument.startsWith(property))) {
+                arguments.add(property + DESTINATION.url());
+            }
+        }
         arguments.addAll(List.of(configuration));
         return new SpringApplicationBuilder(GatewayApplication.class).run(arguments.toArray(String[]::new));
     }
@@ -57,11 +63,11 @@ class RouteMoveTest {
             assertThat(answerOf(client, "/api/documents")).isEqualTo("retrieval-service");
             for (String untouched : new String[] {"/api/knowledge/search", "/api/chat", "/api/eval/settings",
                     "/api/assistant/settings"}) {
-                assertThat(answerOf(client, untouched)).as(untouched).isEqualTo("monolith");
+                assertThat(answerOf(client, untouched)).as(untouched).isEqualTo("destination");
             }
         }
         try (var reverted = start()) {
-            assertThat(answerOf(clientOf(reverted), "/api/documents")).isEqualTo("monolith");
+            assertThat(answerOf(clientOf(reverted), "/api/documents")).isEqualTo("destination");
         }
     }
 
@@ -79,7 +85,7 @@ class RouteMoveTest {
         assertThat(received.uri()).isEqualTo("/api/documents/7?force=true");
         assertThat(received.headers().get("X-Eval-Token")).isEqualTo("token");
         assertThat(new String(received.body(), StandardCharsets.UTF_8)).isEqualTo("content");
-        assertThat(MONOLITH.received()).isEmpty();
+        assertThat(DESTINATION.received()).isEmpty();
     }
 
     @Test
@@ -89,7 +95,7 @@ class RouteMoveTest {
             WebTestClient client = clientOf(moved);
             assertThat(answerOf(client, "/api/documents")).isEqualTo("retrieval-service");
             assertThat(answerOf(client, "/api/knowledge/search")).isEqualTo("retrieval-service");
-            assertThat(answerOf(client, "/api/chat")).isEqualTo("monolith");
+            assertThat(answerOf(client, "/api/chat")).isEqualTo("destination");
         }
     }
 }
