@@ -22,7 +22,7 @@ class UploadTest extends AbstractGatewayTest {
                 .exchange()
                 .expectStatus().isOk();
 
-        byte[] received = MONOLITH.received().getFirst().body();
+        byte[] received = DESTINATION.received().getFirst().body();
         assertThat(received).hasSize(TEN_MIB);
         assertThat(received[TEN_MIB - 1]).isEqualTo((byte) 7);
     }
@@ -31,7 +31,7 @@ class UploadTest extends AbstractGatewayTest {
     @RepeatedTest(5)
     void theErrorOfADestinationThatRejectsWithoutReadingReachesTheClient() {
         String error = "{\"code\":\"SLHD_RETR_00002\",\"message\":\"The document is too large\"}";
-        MONOLITH.respondWith((request, response) -> response.status(413)
+        DESTINATION.respondWith((request, response) -> response.status(413)
                 .header("Content-Type", "application/json")
                 .sendString(Mono.just(error)));
 

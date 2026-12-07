@@ -26,7 +26,7 @@ class CorrelationFilterTest extends AbstractGatewayTest {
         List<String> returned = requestIdsOf("/api/documents", "lab107-check_1.a");
 
         assertThat(returned).containsExactly("lab107-check_1.a");
-        assertThat(MONOLITH.received().getFirst().headers().getAll("X-Request-Id"))
+        assertThat(DESTINATION.received().getFirst().headers().getAll("X-Request-Id"))
                 .containsExactly("lab107-check_1.a");
     }
 
@@ -37,7 +37,7 @@ class CorrelationFilterTest extends AbstractGatewayTest {
         List<String> returned = requestIdsOf("/api/documents", unsafe);
 
         assertThat(returned).hasSize(1).doesNotContain(unsafe);
-        assertThat(MONOLITH.received().getFirst().headers().get("X-Request-Id")).isEqualTo(returned.getFirst());
+        assertThat(DESTINATION.received().getFirst().headers().get("X-Request-Id")).isEqualTo(returned.getFirst());
     }
 
     @Test
@@ -48,7 +48,7 @@ class CorrelationFilterTest extends AbstractGatewayTest {
 
     @Test
     void theClientGetsOneRequestIdEvenIfTheDestinationAddsItsOwn() {
-        MONOLITH.respondWith((request, response) -> response
+        DESTINATION.respondWith((request, response) -> response
                 .header("X-Request-Id", request.requestHeaders().get("X-Request-Id"))
                 .sendString(Mono.just("ok")));
 
@@ -64,14 +64,14 @@ class CorrelationFilterTest extends AbstractGatewayTest {
     void theTraceContextIsKept() {
         client.get().uri("/api/documents").header("traceparent", TRACEPARENT).exchange().expectStatus().isOk();
 
-        assertThat(MONOLITH.received().getFirst().headers().get("traceparent")).isEqualTo(TRACEPARENT);
+        assertThat(DESTINATION.received().getFirst().headers().get("traceparent")).isEqualTo(TRACEPARENT);
     }
 
     @Test
     void aMissingTraceContextIsGeneratedInW3cFormat() {
         client.get().uri("/api/documents").exchange().expectStatus().isOk();
 
-        assertThat(MONOLITH.received().getFirst().headers().get("traceparent"))
+        assertThat(DESTINATION.received().getFirst().headers().get("traceparent"))
                 .matches("00-[0-9a-f]{32}-[0-9a-f]{16}-00");
     }
 }

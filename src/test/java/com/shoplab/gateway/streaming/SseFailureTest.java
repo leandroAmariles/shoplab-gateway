@@ -15,7 +15,7 @@ class SseFailureTest extends AbstractGatewayTest {
     @Test
     void aStreamCutByTheDestinationIsNeverClosedAsComplete() throws InterruptedException {
         Sinks.Empty<Void> cut = Sinks.empty();
-        MONOLITH.respondWith((request, response) -> {
+        DESTINATION.respondWith((request, response) -> {
             response.withConnection(connection -> cut.asMono()
                     .doOnSuccess(ignored -> connection.channel().close())
                     .subscribe());
@@ -32,7 +32,7 @@ class SseFailureTest extends AbstractGatewayTest {
     @Test
     void theErrorEventOfTheDestinationPassesThrough() throws InterruptedException {
         String errorEvent = "event: error\ndata: {\"code\":\"SLHD_CHAT_00002\"}\n\n";
-        MONOLITH.respondWith((request, response) -> SseSupport.stream(response, Flux.just(errorEvent)));
+        DESTINATION.respondWith((request, response) -> SseSupport.stream(response, Flux.just(errorEvent)));
 
         var reading = new SseSupport.Reading(baseUrl() + "/api/chat");
 

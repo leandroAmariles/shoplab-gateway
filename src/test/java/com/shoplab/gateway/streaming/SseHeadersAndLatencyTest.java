@@ -15,7 +15,7 @@ class SseHeadersAndLatencyTest extends AbstractGatewayTest {
 
     @Test
     void theStreamingHeadersReachTheClientWithoutCompression() {
-        MONOLITH.respondWith((request, response) ->
+        DESTINATION.respondWith((request, response) ->
                 SseSupport.stream(response, Flux.just("data: " + "x".repeat(4096) + "\n\n")));
 
         client.post().uri("/api/chat")
@@ -32,7 +32,7 @@ class SseHeadersAndLatencyTest extends AbstractGatewayTest {
     @Test
     void eachFragmentIsDelayedVeryLittle() throws InterruptedException {
         Sinks.Many<String> fragments = Sinks.many().unicast().onBackpressureBuffer();
-        MONOLITH.respondWith((request, response) -> SseSupport.stream(response, fragments.asFlux()));
+        DESTINATION.respondWith((request, response) -> SseSupport.stream(response, fragments.asFlux()));
         var reading = new SseSupport.Reading(baseUrl() + "/api/chat");
         // The first fragment also pays for connecting and warming up; it is not measured.
         fragments.tryEmitNext("data: warm-up\n\n");

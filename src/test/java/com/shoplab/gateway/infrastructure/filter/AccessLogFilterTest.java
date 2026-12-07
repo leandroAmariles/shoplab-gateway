@@ -36,7 +36,7 @@ class AccessLogFilterTest extends AbstractGatewayTest {
                 .expectStatus().isOk();
 
         assertThat(accessLine(output, "log-ok"))
-                .contains("routeId=knowledge", "destination=" + MONOLITH.url(), "method=POST", "status=200",
+                .contains("routeId=knowledge", "destination=" + DESTINATION.url(), "method=POST", "status=200",
                         "durationMs=");
         assertThat(output.getOut().lines().filter(line -> line.contains("access requestId=log-ok ")))
                 .hasSize(1);

@@ -42,6 +42,6 @@ class ManagementEndpointsTest extends AbstractGatewayTest {
         client.get().uri("/actuator/env").exchange().expectStatus().isNotFound();
         client.get().uri("/actuator/gateway/routes").exchange().expectStatus().isNotFound();
 
-        assertThat(MONOLITH.received()).isEmpty();
+        assertThat(DESTINATION.received()).isEmpty();
     }
 }

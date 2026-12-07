@@ -14,7 +14,7 @@ class SseFlushTest extends AbstractGatewayTest {
     @Test
     void eachFragmentArrivesBeforeTheNextOneIsEmitted() throws InterruptedException {
         Sinks.Many<String> fragments = Sinks.many().unicast().onBackpressureBuffer();
-        MONOLITH.respondWith((request, response) -> SseSupport.stream(response, fragments.asFlux()));
+        DESTINATION.respondWith((request, response) -> SseSupport.stream(response, fragments.asFlux()));
 
         var reading = new SseSupport.Reading(baseUrl() + "/api/chat");
 
