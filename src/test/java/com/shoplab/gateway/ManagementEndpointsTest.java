@@ -34,7 +34,8 @@ class ManagementEndpointsTest extends AbstractGatewayTest {
                 .returnResult()
                 .getResponseBody();
 
-        assertThat(metrics).contains("spring_cloud_gateway_requests_seconds", "routeId=\"documents\"");
+        assertThat(metrics).contains("spring_cloud_gateway_requests_seconds_bucket", "routeId=\"documents\"",
+                "http_server_requests_seconds_bucket", "application=\"gateway\"");
     }
 
     @Test
