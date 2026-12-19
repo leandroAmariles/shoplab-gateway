@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.0](https://github.com/leandroAmariles/shoplab-gateway/compare/v0.1.0...v0.2.0) (2026-12-19)
+
+
+### Features
+
+* **observability:** [LAB-65] publish latency histograms and the application label ([#15](https://github.com/leandroAmariles/shoplab-gateway/issues/15)) ([d76deeb](https://github.com/leandroAmariles/shoplab-gateway/commit/d76deeb02099f174a9d1ab5a944e03d1c29e753d))
+
 ## 0.1.0 (2026-11-25)
 
 
