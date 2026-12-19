@@ -25,6 +25,14 @@ management:
     health:
       probes:
         enabled: true
+  metrics:
+    tags:
+      application: ${spring.application.name}
+    # Latency buckets so Prometheus can compute p95 per service and per route (specs/LAB-65 in shoplab-helpdesk).
+    distribution:
+      percentiles-histogram:
+        http.server.requests: true
+        spring.cloud.gateway.requests: true
 
 logging:
   structured:
